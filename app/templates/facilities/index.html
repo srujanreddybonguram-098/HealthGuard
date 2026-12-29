@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Healthcare Facility Locator - HealthGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header Section -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <span class="badge bg-primary text-uppercase px-3 py-1 rounded-pill">GPS SERVICES</span>
+      <h2 class="fw-bold mt-1" style="color: var(--dark-blue);">Nearest Healthcare Facility Locator</h2>
+      <p class="text-muted small mb-0">Locate Primary Health Centres (PHC), Community Health Centres (CHC), hospitals, and pharmacies.</p>
+    </div>
+    {% if current_user.is_authenticated and current_user.has_role('health_worker', 'admin') %}
+    <a href="{{ url_for('facilities.add_facility') }}" class="btn btn-sm btn-outline-primary rounded-pill">
+      ➕ Register Facility
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- Search & Filter Controls -->
+  <div class="hg-card p-3 mb-3">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-7">
+        <div class="input-group">
+          <input type="text" id="facilitySearchInput" class="form-control form-control-hg" placeholder="Search by facility name, district (e.g. Shamshabad, Hyderabad), or PIN" value="{{ search_q }}">
+          <button id="facilitySearchBtn" class="btn btn-primary px-3 rounded-end-pill" type="button">🔍 Search</button>
+        </div>
+      </div>
+      <div class="col-md-5 d-flex justify-content-md-end">
+        <button id="useLocationBtn" class="btn btn-outline-primary rounded-pill w-100 w-md-auto py-2 px-3 fw-semibold">
+          📍 Use My Location
+        </button>
+      </div>
+    </div>
+
+    <!-- Facility Type Filter Pills -->
+    <div class="d-flex flex-wrap gap-2 mt-3 pt-2 border-top">
+      <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill filter-btn {% if fac_type == 'all' %}active{% endif %}" data-type="all">🏥 All Facilities</button>
+      <button type="button" class="btn btn-sm btn-outline-primary rounded-pill filter-btn {% if fac_type == 'phc' %}active{% endif %}" data-type="phc">🏢 Primary Health Centres (PHC)</button>
+      <button type="button" class="btn btn-sm btn-outline-info rounded-pill filter-btn {% if fac_type == 'chc' %}active{% endif %}" data-type="chc">🏥 Community Centres (CHC)</button>
+      <button type="button" class="btn btn-sm btn-outline-danger rounded-pill filter-btn {% if fac_type == 'hospital' %}active{% endif %}" data-type="hospital">🏥 Hospitals</button>
+      <button type="button" class="btn btn-sm btn-outline-success rounded-pill filter-btn {% if fac_type == 'pharmacy' %}active{% endif %}" data-type="pharmacy">💊 Pharmacies</button>
+      <button type="button" class="btn btn-sm btn-outline-danger rounded-pill filter-btn {% if fac_type == 'emergency' %}active{% endif %}" data-type="emergency">🚨 24/7 Emergency</button>
+    </div>
+    <div id="locationFeedback" class="mt-2 d-none" role="status"></div>
+  </div>
+
+  <!-- Two-Column Map and Facility Panel Layout -->
+  <div class="row g-3">
+    <!-- Map Container -->
+    <div class="col-lg-8">
+      <div class="facility-map-wrapper">
+        <div id="leafletMap"></div>
+      </div>
+
+      <!-- Map Legend -->
+      <div class="d-flex flex-wrap justify-content-center gap-3 p-3 bg-white rounded-3 border mt-3 small">
+        <div class="d-flex align-items-center gap-1"><span>🏥</span> Hospitals</div>
+        <div class="d-flex align-items-center gap-1"><span>🏢</span> PHC / Sub-Centres</div>
+        <div class="d-flex align-items-center gap-1"><span>🩺</span> Clinics</div>
+        <div class="d-flex align-items-center gap-1"><span>💊</span> Pharmacies</div>
+        <div class="d-flex align-items-center gap-1"><span>🚨</span> 24/7 Emergency</div>
+      </div>
+    </div>
+
+    <!-- Facility Scroll List Panel -->
+    <div class="col-lg-4">
+      <div class="hg-card p-3 mb-0 h-100">
+        <h5 class="fw-bold mb-3 text-primary d-flex align-items-center justify-content-between">
+          <span>Nearby Facilities</span>
+          <small class="text-muted fw-normal" style="font-size:0.75rem;">Click card to zoom</small>
+        </h5>
+        <div class="facility-scroll-panel" id="facilityListContainer">
+          <!-- Populated dynamically via static/js/map.js and pre-rendered server fallback -->
+          {% for fac in facilities %}
+          <div class="facility-card-item {{ fac.type }}">
+            <div class="d-flex justify-content-between align-items-start">
+              <h6 class="mb-1 text-primary fw-bold">{{ fac.name }}</h6>
+              <span class="badge bg-light text-dark text-uppercase" style="font-size:0.75rem;">{{ fac.type }}</span>
+            </div>
+            <div class="text-muted small mb-2">{{ fac.address }}</div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <span class="fw-bold text-success small">📍 {{ fac.distance }}</span>
+              <div class="btn-group btn-group-sm">
+                {% if fac.phone and fac.phone != 'N/A' %}
+                <a href="tel:{{ fac.phone }}" class="btn btn-outline-success">📞 Call</a>
+                {% endif %}
+                <a href="https://www.google.com/maps/dir/?api=1&destination={{ fac.coordinates.lat }},{{ fac.coordinates.lng }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary">🗺️ Directions</a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}

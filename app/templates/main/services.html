@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Healthcare Services - HealthGuard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="text-center mb-5">
+    <span class="badge bg-primary text-uppercase px-3 py-1 rounded-pill">OUR SERVICES</span>
+    <h2 class="fw-bold mt-2" style="color: var(--dark-blue);">Comprehensive Rural Healthcare Support</h2>
+    <p class="text-muted max-w-700 mx-auto">Providing four life-saving pillars of healthcare technology to mothers and children in rural communities.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="hg-card h-100 p-4 border-start border-4 border-primary">
+        <h4 class="fw-bold text-primary mb-3">🤰 Maternal & Pregnancy Care</h4>
+        <p class="text-muted">Supports pregnant mothers through accurate EDD calculation, ANC checkup tracking, clinical danger sign awareness, and nutrition guidance aligned with National Health Mission standards.</p>
+        <a href="{{ url_for('maternal.index') }}" class="btn btn-sm btn-outline-primary rounded-pill">Explore Maternal Care &rarr;</a>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="hg-card h-100 p-4 border-start border-4 border-success">
+        <h4 class="fw-bold text-success mb-3">💉 Universal Immunization (UIP)</h4>
+        <p class="text-muted">Calculates exact vaccine schedules from birth through 16 years. Eliminates missed doses through status indicators (due, overdue, upcoming) and generates printable immunization cards.</p>
+        <a href="{{ url_for('vaccination.index') }}" class="btn btn-sm btn-outline-success rounded-pill">Explore Vaccination &rarr;</a>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="hg-card h-100 p-4 border-start border-4" style="border-left-color: #6f42c1 !important;">
+        <h4 class="fw-bold mb-3" style="color: #6f42c1;">📍 GPS Healthcare Facility Locator</h4>
+        <p class="text-muted">Pinpoints verified Primary Health Centres (PHC), Community Health Centres (CHC), government hospitals, and pharmacies with turn-by-turn navigation and direct phone access.</p>
+        <a href="{{ url_for('facilities.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill">Explore Facilities &rarr;</a>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="hg-card h-100 p-4 border-start border-4 border-danger">
+        <h4 class="fw-bold text-danger mb-3">🚨 24/7 Indian Emergency Dispatch</h4>
+        <p class="text-muted">Verified toll-free emergency hotlines (112, 108, 102, 181, 1098, 104) and personal emergency contacts with 1-touch click-to-call functionality.</p>
+        <a href="{{ url_for('emergency.index') }}" class="btn btn-sm btn-outline-danger rounded-pill">Open Emergency Hub &rarr;</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

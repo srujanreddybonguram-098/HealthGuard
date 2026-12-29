@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Registered Children - HealthGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <span class="badge bg-success text-white px-3 py-1 rounded-pill fw-semibold">CHILD HEALTHCARE</span>
+      <h2 class="fw-bold mt-1" style="color: var(--dark-blue);">Child Healthcare Profiles</h2>
+      <p class="text-muted small mb-0">Track child growth, developmental age, and lifelong immunization schedules.</p>
+    </div>
+    <a href="{{ url_for('child.new_child') }}" class="btn-hg-green">
+      ➕ Register Child
+    </a>
+  </div>
+
+  <div class="row g-4">
+    {% for item in child_cards %}
+    {% set child = item.child %}
+    {% set stats = item.stats %}
+    <div class="col-md-6 col-lg-4">
+      <div class="hg-card h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-sm" style="width: 52px; height: 52px; background: {% if child.gender == 'female' %}#e83e8c{% else %}#2c5aa0{% endif %}; font-size: 1.4rem;">
+                {% if child.gender == 'female' %}👧{% else %}👦{% endif %}
+              </div>
+              <div>
+                <h5 class="fw-bold mb-0 text-dark">{{ child.full_name }}</h5>
+                <small class="text-muted">{{ child.calculate_age() }} old</small>
+              </div>
+            </div>
+            <span class="badge bg-light text-dark border">{{ child.gender|capitalize }}</span>
+          </div>
+
+          <div class="p-3 bg-light rounded-3 mb-3 small">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">Date of Birth:</span>
+              <span class="fw-semibold">{{ child.date_of_birth|format_date }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">RCH ID:</span>
+              <span class="fw-semibold">{{ child.rch_child_id or 'Not Assigned' }}</span>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Birth Weight:</span>
+              <span class="fw-semibold">{% if child.birth_weight_kg %}{{ child.birth_weight_kg }} kg{% else %}N/A{% endif %}</span>
+            </div>
+          </div>
+
+          <!-- Immunization Progress Bar -->
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small text-muted mb-1">
+              <span>Immunization Progress</span>
+              <span class="fw-bold text-success">{{ stats.percentage }}% ({{ stats.completed }}/{{ stats.total }})</span>
+            </div>
+            <div class="progress" style="height: 10px; border-radius: 6px;">
+              <div class="progress-bar bg-success" role="progressbar" style="width: {{ stats.percentage }}%;" aria-valuenow="{{ stats.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+          </div>
+
+          <!-- Next Vaccine Pill -->
+          {% if stats.next_vaccine %}
+          <div class="p-2 rounded bg-warning-subtle text-warning-emphasis small mb-3">
+            <strong>Next Vaccine:</strong> {{ stats.next_vaccine.vaccine.name }}<br>
+            <span class="text-muted">Due by {{ stats.next_vaccine.due_date|format_date }} ({{ stats.next_vaccine.vaccine.target_period }})</span>
+          </div>
+          {% else %}
+          <div class="p-2 rounded bg-success-subtle text-success small mb-3">
+            ✓ All childhood vaccines up to date!
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="d-flex gap-2 mt-2 pt-2 border-top">
+          <a href="{{ url_for('vaccination.child_schedule', child_id=child.id) }}" class="btn btn-sm btn-outline-success flex-grow-1 rounded-pill">
+            💉 View Schedule
+          </a>
+          <a href="{{ url_for('vaccination.immunization_card', child_id=child.id) }}" class="btn btn-sm btn-outline-primary rounded-pill">
+            🖨️ Card
+          </a>
+          <a href="{{ url_for('child.edit_child', child_id=child.id) }}" class="btn btn-sm btn-light border rounded-pill">
+            ✏️
+          </a>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+      <div class="hg-card text-center py-5">
+        <span style="font-size: 3.5rem;">👶</span>
+        <h3 class="fw-bold mt-3" style="color: var(--dark-blue);">No Children Registered Yet</h3>
+        <p class="text-muted max-w-600 mx-auto mb-4">
+          Register your child to automatically generate an Indian Universal Immunization Programme (UIP) calendar, tracking vaccines from birth through 16 years.
+        </p>
+        <a href="{{ url_for('child.new_child') }}" class="btn-hg-green">
+          ➕ Register Child Now
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

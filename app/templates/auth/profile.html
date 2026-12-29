@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - HealthGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="hg-card">
+        <div class="hg-card-header">
+          <h4 class="hg-card-title">👤 User Profile & Healthcare Identification</h4>
+          <span class="badge bg-primary text-uppercase">{{ current_user.role.replace('_', ' ') }}</span>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.profile') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Full Name</label>
+              <input type="text" name="full_name" class="form-control form-control-hg" value="{{ current_user.full_name }}" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">Username (Read-Only)</label>
+              <input type="text" class="form-control form-control-hg bg-light" value="{{ current_user.username }}" readonly>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Email Address (Read-Only)</label>
+              <input type="email" class="form-control form-control-hg bg-light" value="{{ current_user.email }}" readonly>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">Phone Number</label>
+              <input type="tel" name="phone_number" class="form-control form-control-hg" value="{{ current_user.phone_number or '' }}">
+            </div>
+          </div>
+
+          {% if mother_profile %}
+          <hr class="my-4">
+          <h5 class="fw-bold text-primary mb-3">🤰 Maternal Card Information</h5>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">RCH Mother ID (MCTS Card #)</label>
+              <input type="text" name="rch_id" class="form-control form-control-hg" value="{{ mother_profile.rch_id or '' }}" placeholder="e.g. RCH-TS-987654">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">Blood Group</label>
+              <select name="blood_group" class="form-select form-control-hg">
+                <option value="">Select Blood Group</option>
+                {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                  <option value="{{ bg }}" {% if mother_profile.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Village / Ward</label>
+              <input type="text" name="village" class="form-control form-control-hg" value="{{ mother_profile.village or '' }}">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">District</label>
+              <input type="text" name="district" class="form-control form-control-hg" value="{{ mother_profile.district or 'Hyderabad' }}">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Emergency Contact Person</label>
+              <input type="text" name="emergency_contact_name" class="form-control form-control-hg" value="{{ mother_profile.emergency_contact_name or '' }}" placeholder="e.g. Ramesh (Spouse)">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">Emergency Contact Phone</label>
+              <input type="tel" name="emergency_contact_phone" class="form-control form-control-hg" value="{{ mother_profile.emergency_contact_phone or '' }}" placeholder="+91 98765 00000">
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="d-flex justify-content-end mt-4">
+            <button type="submit" class="btn-hg-primary">
+              💾 Save Profile Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

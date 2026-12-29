@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{{ child.full_name }} - Healthcare Profile{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="hg-card">
+        <div class="hg-card-header">
+          <div class="d-flex align-items-center gap-3">
+            <span style="font-size: 2.2rem;">{% if child.gender == 'female' %}👧{% else %}👦{% endif %}</span>
+            <div>
+              <h3 class="fw-bold mb-0 text-dark">{{ child.full_name }}</h3>
+              <small class="text-muted">RCH Child ID: {{ child.rch_child_id or 'Not Assigned' }}</small>
+            </div>
+          </div>
+          <div>
+            <a href="{{ url_for('child.edit_child', child_id=child.id) }}" class="btn btn-sm btn-outline-primary rounded-pill">✏️ Edit</a>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded-3 text-center">
+              <div class="text-muted small">Current Age</div>
+              <div class="fs-5 fw-bold text-success">{{ child.calculate_age() }}</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded-3 text-center">
+              <div class="text-muted small">Date of Birth</div>
+              <div class="fs-5 fw-bold text-dark">{{ child.date_of_birth|format_date }}</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded-3 text-center">
+              <div class="text-muted small">Blood Group</div>
+              <div class="fs-5 fw-bold text-primary">{{ child.blood_group or 'Not Tested' }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Immunization Compliance -->
+        <div class="p-4 rounded-3 border mb-4 bg-white">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="fw-bold text-dark mb-0">Universal Immunization Compliance</h5>
+            <span class="fs-5 fw-bold text-success">{{ stats.percentage }}%</span>
+          </div>
+          <div class="progress mb-3" style="height: 12px; border-radius: 6px;">
+            <div class="progress-bar bg-success" role="progressbar" style="width: {{ stats.percentage }}%;" aria-valuenow="{{ stats.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+          <div class="d-flex justify-content-around text-center small text-muted">
+            <div><strong class="text-success">{{ stats.completed }}</strong> Completed</div>
+            <div><strong class="text-warning">{{ stats.due }}</strong> Due Soon</div>
+            <div><strong class="text-danger">{{ stats.overdue }}</strong> Overdue</div>
+            <div><strong class="text-primary">{{ stats.upcoming }}</strong> Upcoming</div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 justify-content-between">
+          <a href="{{ url_for('child.index') }}" class="btn btn-outline-secondary rounded-pill">
+            &larr; Back to Children List
+          </a>
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('vaccination.child_schedule', child_id=child.id) }}" class="btn-hg-green">
+              💉 View Full Vaccination Timeline
+            </a>
+            <a href="{{ url_for('vaccination.immunization_card', child_id=child.id) }}" class="btn-hg-primary">
+              🖨️ Printable Immunization Card
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

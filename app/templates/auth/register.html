@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Register - HealthGuard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+      <div class="hg-card shadow-md">
+        <div class="text-center mb-4">
+          <span style="font-size: 2.8rem;">📝</span>
+          <h3 class="fw-bold mt-2" style="color: var(--dark-blue);">Create an Account</h3>
+          <p class="text-muted small">Join HealthGuard to manage maternal care and child vaccinations</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Full Name *</label>
+              <input type="text" name="full_name" class="form-control form-control-hg" placeholder="e.g. Lakshmi Devi" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">Username *</label>
+              <input type="text" name="username" class="form-control form-control-hg" placeholder="e.g. lakshmi2026" required>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Email Address *</label>
+              <input type="email" name="email" class="form-control form-control-hg" placeholder="lakshmi@example.com" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">Phone Number</label>
+              <input type="tel" name="phone_number" class="form-control form-control-hg" placeholder="+91 98765 43210">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="p-2 px-3 bg-light rounded border small text-muted">
+              <strong>Account Type:</strong> Mother / Parent / Guardian. Health worker and administrator accounts are provisioned by district administrators.
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Village / Locality</label>
+              <input type="text" name="village" class="form-control form-control-hg" placeholder="e.g. Shamshabad">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">District</label>
+              <input type="text" name="district" class="form-control form-control-hg" value="Hyderabad">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Password *</label>
+              <input type="password" name="password" class="form-control form-control-hg" placeholder="At least 6 characters" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">Confirm Password *</label>
+              <input type="password" name="confirm_password" class="form-control form-control-hg" placeholder="Repeat password" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-hg-primary w-100 justify-content-center py-2 mb-3">
+            Register Account
+          </button>
+
+          <div class="text-center">
+            <span class="text-muted small">Already have an account? </span>
+            <a href="{{ url_for('auth.login') }}" class="small text-primary text-decoration-none fw-bold">Log in here</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

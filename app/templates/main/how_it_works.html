@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}How It Works - HealthGuard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="text-center mb-5">
+    <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-bold">WORKFLOW</span>
+    <h2 class="fw-bold mt-2" style="color: var(--dark-blue);">How HealthGuard Empowers Rural Health</h2>
+    <p class="text-muted max-w-700 mx-auto">Step-by-step guidance designed to be intuitive for first-time smartphone users.</p>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-8">
+      <div class="timeline-container">
+        <div class="timeline-line"></div>
+
+        <div class="timeline-block">
+          <div class="timeline-dot completed"></div>
+          <div class="hg-card p-4">
+            <h5 class="fw-bold text-primary mb-2">Step 1: Simple Registration</h5>
+            <p class="text-muted small mb-0">Create your account with your mobile number or email. Select whether you are a mother, guardian, or community healthcare volunteer (ASHA/ANM).</p>
+          </div>
+        </div>
+
+        <div class="timeline-block">
+          <div class="timeline-dot completed"></div>
+          <div class="hg-card p-4">
+            <h5 class="fw-bold text-success mb-2">Step 2: Add Pregnancy or Child Profiles</h5>
+            <p class="text-muted small mb-0">Enter the mother's Last Menstrual Period (LMP) to calculate Estimated Delivery Date (EDD), or enter a newborn's Date of Birth to personalize their childhood immunization schedule.</p>
+          </div>
+        </div>
+
+        <div class="timeline-block">
+          <div class="timeline-dot due"></div>
+          <div class="hg-card p-4">
+            <h5 class="fw-bold text-warning mb-2">Step 3: Track Checkups & Locate Centres</h5>
+            <p class="text-muted small mb-0">Receive automated reminders for 4 key antenatal checkups and UIP vaccine doses. Use the GPS locator to find the nearest PHC or Village Health & Nutrition Day (VHND) site.</p>
+          </div>
+        </div>
+
+        <div class="timeline-block">
+          <div class="timeline-dot"></div>
+          <div class="hg-card p-4">
+            <h5 class="fw-bold text-danger mb-2">Step 4: Emergency Support & Digital Record Card</h5>
+            <p class="text-muted small mb-0">One-tap connection to 102/108 ambulance dispatch and access to your printable Mother & Child Protection (MCP) immunization card anytime, anywhere.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="{{ url_for('auth.register') }}" class="btn-hg-primary">
+          Get Started with HealthGuard
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

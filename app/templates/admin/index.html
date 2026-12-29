@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}System Administration - HealthGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-dark text-white px-3 py-1 rounded-pill">ADMINISTRATION PANEL</span>
+      <h2 class="fw-bold mt-1" style="color: var(--dark-blue);">HealthGuard System Control</h2>
+      <p class="text-muted small mb-0">Role management, clinical schedule verification, and security audit logs.</p>
+    </div>
+  </div>
+
+  <!-- Tabs for Admin Modules -->
+  <ul class="nav nav-pills mb-4 gap-2" id="adminTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active rounded-pill px-4" id="users-tab" data-bs-toggle="pill" data-bs-target="#users-pane" type="button" role="tab">👥 User Accounts</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link rounded-pill px-4" id="facilities-tab" data-bs-toggle="pill" data-bs-target="#facilities-pane" type="button" role="tab">🏥 Facilities</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link rounded-pill px-4" id="vaccines-tab" data-bs-toggle="pill" data-bs-target="#vaccines-pane" type="button" role="tab">💉 UIP Reference Schedule</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link rounded-pill px-4" id="logs-tab" data-bs-toggle="pill" data-bs-target="#logs-pane" type="button" role="tab">🛡️ Audit Logs</button>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="adminTabContent">
+    <!-- 1. Users Pane -->
+    <div class="tab-pane fade show active" id="users-pane" role="tabpanel">
+      <div class="hg-card">
+        <h5 class="fw-bold mb-3">User Accounts & Permissions</h5>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>Registered</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+              <tr>
+                <td>
+                  <strong>{{ u.full_name }}</strong><br>
+                  <small class="text-muted">@{{ u.username }}</small>
+                </td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.phone_number or 'N/A' }}</td>
+                <td>
+                  <span class="badge {% if u.role == 'admin' %}bg-dark{% elif u.role == 'health_worker' %}bg-primary{% else %}bg-secondary{% endif %}">
+                    {{ u.role }}
+                  </span>
+                </td>
+                <td class="small">{{ u.created_at|format_date }}</td>
+                <td>
+                  {% if current_user.has_role('admin') and u.id != current_user.id %}
+                  <form method="POST" action="{{ url_for('admin.change_user_role', user_id=u.id) }}" class="d-inline-flex gap-1">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <select name="role" class="form-select form-select-sm" style="width: auto;">
+                      <option value="mother_guardian" {% if u.role == 'mother_guardian' %}selected{% endif %}>Mother / Guardian</option>
+                      <option value="health_worker" {% if u.role == 'health_worker' %}selected{% endif %}>Health Worker</option>
+                      <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Admin</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-outline-dark">Update</button>
+                  </form>
+                  {% else %}
+                  <span class="text-muted small">Current User</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Facilities Pane -->
+    <div class="tab-pane fade" id="facilities-pane" role="tabpanel">
+      <div class="hg-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Healthcare Facilities Management</h5>
+          <a href="{{ url_for('facilities.add_facility') }}" class="btn btn-sm btn-primary rounded-pill">➕ Add Facility</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Facility Name</th>
+                <th>Type</th>
+                <th>District</th>
+                <th>Coordinates</th>
+                <th>Verified</th>
+                <th>Toggle</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for f in facilities %}
+              <tr>
+                <td><strong>{{ f.name }}</strong></td>
+                <td><span class="badge bg-light text-dark text-uppercase">{{ f.facility_type }}</span></td>
+                <td>{{ f.district }}</td>
+                <td class="small text-muted">{{ f.latitude }}, {{ f.longitude }}</td>
+                <td>
+                  {% if f.is_verified %}
+                    <span class="badge bg-success">Verified</span>
+                  {% else %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <form method="POST" action="{{ url_for('admin.toggle_facility_verified', facility_id=f.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill">
+                      {% if f.is_verified %}Revoke{% else %}Verify{% endif %}
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Vaccines Pane -->
+    <div class="tab-pane fade" id="vaccines-pane" role="tabpanel">
+      <div class="hg-card">
+        <h5 class="fw-bold mb-1">National Universal Immunization Schedule (UIP)</h5>
+        <p class="text-muted small mb-3">Authoritative schedule governed by the Ministry of Health and Family Welfare (MoHFW), Govt. of India.</p>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Code</th>
+                <th>Vaccine Name</th>
+                <th>Target Period</th>
+                <th>Disease Prevented</th>
+                <th>Route & Dose</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for v in vaccine_catalog %}
+              <tr>
+                <td><code>{{ v.code }}</code></td>
+                <td class="fw-bold">{{ v.name }}</td>
+                <td><span class="badge bg-light text-primary border">{{ v.target_period }}</span></td>
+                <td class="small">{{ v.disease_prevented }}</td>
+                <td class="small text-muted">{{ v.route or 'N/A' }} &bull; {{ v.dose_label }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Audit Logs Pane -->
+    <div class="tab-pane fade" id="logs-pane" role="tabpanel">
+      <div class="hg-card">
+        <h5 class="fw-bold mb-3">System Security & Clinical Audit Trail</h5>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle mb-0" style="font-size:0.88rem;">
+            <thead class="table-light">
+              <tr>
+                <th>Timestamp</th>
+                <th>Action</th>
+                <th>User ID</th>
+                <th>Details</th>
+                <th>IP Address</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for log in audit_logs %}
+              <tr>
+                <td class="text-nowrap small text-muted">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td><span class="badge bg-secondary">{{ log.action }}</span></td>
+                <td>User #{{ log.user_id or 'System' }}</td>
+                <td class="small">{{ log.details }}</td>
+                <td class="small text-muted">{{ log.ip_address or 'Local' }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

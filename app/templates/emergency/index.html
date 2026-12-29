@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Emergency Healthcare Services - HealthGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Emergency Banner -->
+  <div class="text-center mb-5">
+    <span class="badge bg-danger text-white px-3 py-1 rounded-pill fw-bold text-uppercase mb-2 shadow-sm">
+      🚨 24/7 VERIFIED EMERGENCY SERVICES
+    </span>
+    <h2 class="fw-bold" style="color: var(--dark-blue);">Emergency Medical Response Hub</h2>
+    <p class="text-muted max-w-700 mx-auto">
+      Immediate click-to-call response connecting you directly to verified national emergency networks and personal emergency contacts.
+    </p>
+  </div>
+
+  <!-- Big One-Touch Emergency Buttons -->
+  <div class="row g-4 mb-5 justify-content-center">
+    <!-- 112 National Emergency -->
+    <div class="col-md-4">
+      <div class="emergency-hotline-card text-center p-4">
+        <span style="font-size: 3rem;">🚨</span>
+        <h3 class="fw-bold text-danger mt-2 mb-1">112</h3>
+        <h5 class="fw-bold text-dark">National Emergency</h5>
+        <p class="text-muted small mb-3">Unified all-in-one emergency response for police, fire, and critical trauma across India.</p>
+        <a href="tel:112" class="hotline-number-btn w-100 justify-content-center">
+          📞 Call 112 Now
+        </a>
+      </div>
+    </div>
+
+    <!-- 108 Medical Ambulance -->
+    <div class="col-md-4">
+      <div class="emergency-hotline-card text-center p-4" style="border-top-color: #ffc107;">
+        <span style="font-size: 3rem;">🚑</span>
+        <h3 class="fw-bold text-warning mt-2 mb-1">108</h3>
+        <h5 class="fw-bold text-dark">Medical Ambulance</h5>
+        <p class="text-muted small mb-3">Free 24/7 medical response with GPS ambulance dispatch and trained emergency medical technicians (EMTs).</p>
+        <a href="tel:108" class="hotline-number-btn w-100 justify-content-center" style="background:#e0a800;">
+          🚑 Dispatch 108
+        </a>
+      </div>
+    </div>
+
+    <!-- 102 Maternal Ambulance -->
+    <div class="col-md-4">
+      <div class="emergency-hotline-card text-center p-4" style="border-top-color: #28a745;">
+        <span style="font-size: 3rem;">🤱</span>
+        <h3 class="fw-bold text-success mt-2 mb-1">102</h3>
+        <h5 class="fw-bold text-dark">JSSK Maternal Transport</h5>
+        <p class="text-muted small mb-3">Free institutional delivery transport for pregnant women in labor and sick infants under Janani Shishu Suraksha.</p>
+        <a href="tel:102" class="hotline-number-btn w-100 justify-content-center" style="background:#28a745;">
+          🤱 Call 102 JSSK
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verified Indian Helplines Directory -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-8">
+      <div class="hg-card h-100">
+        <div class="hg-card-header">
+          <h4 class="hg-card-title">
+            <span>🇮🇳</span> Verified Indian Healthcare Helplines
+          </h4>
+          <span class="badge bg-light text-muted border">Toll-Free 24/7</span>
+        </div>
+
+        <div class="list-group list-group-flush">
+          {% for contact in national_contacts %}
+          <div class="list-group-item d-flex justify-content-between align-items-center py-3 px-0 border-bottom">
+            <div>
+              <div class="d-flex align-items-center gap-2">
+                <h6 class="fw-bold mb-0 text-dark">{{ contact.name }}</h6>
+                <span class="badge bg-light text-primary border" style="font-size:0.75rem;">{{ contact.relationship_or_type }}</span>
+              </div>
+              <p class="text-muted small mb-0 mt-1">{{ contact.description }}</p>
+            </div>
+            <a href="tel:{{ contact.phone_number }}" class="btn btn-outline-danger rounded-pill px-3 py-1 fw-bold text-nowrap ms-2">
+              📞 {{ contact.phone_number }}
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Personal Emergency Contacts -->
+    <div class="col-lg-4">
+      <div class="hg-card h-100">
+        <div class="hg-card-header">
+          <h5 class="hg-card-title" style="font-size:1.15rem;">
+            <span>👥</span> Personal Contacts
+          </h5>
+          <button class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#addContactModal">
+            ➕ Add
+          </button>
+        </div>
+
+        {% if current_user.is_authenticated %}
+          {% if user_contacts %}
+            <div class="d-flex flex-column gap-2 mb-3">
+              {% for uc in user_contacts %}
+              <div class="p-3 bg-light rounded-3 d-flex justify-content-between align-items-center border">
+                <div>
+                  <h6 class="fw-bold mb-0">{{ uc.name }}</h6>
+                  <small class="text-muted">{{ uc.relationship_or_type }}</small>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <a href="tel:{{ uc.phone_number }}" class="btn btn-sm btn-success rounded-pill px-2">📞 Call</a>
+                  <form method="POST" action="{{ url_for('emergency.delete_contact', contact_id=uc.id) }}" class="d-inline" onsubmit="return confirm('Remove contact?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Remove">&times;</button>
+                  </form>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="small text-muted mb-3">
+              No personal contacts added yet. Add your spouse, village ASHA worker, or local ANM nurse for rapid 1-tap dialing.
+            </p>
+            <button class="btn btn-outline-primary btn-sm rounded-pill w-100" data-bs-toggle="modal" data-bs-target="#addContactModal">
+              ➕ Add Family / ASHA Worker
+            </button>
+          {% endif %}
+        {% else %}
+          <p class="small text-muted mb-3">
+            <a href="{{ url_for('auth.login') }}">Log in</a> to configure and access your personal emergency contacts (ASHA worker, local doctor, spouse).
+          </p>
+        {% endif %}
+
+        <hr class="my-3">
+        <div class="small text-muted">
+          <strong>Tip for Rural Users:</strong> In low-connectivity areas, save 112, 108, and 102 directly to your phone's speed dial as well.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 24/7 Emergency Facilities Directory -->
+  <div class="hg-card">
+    <div class="hg-card-header">
+      <h4 class="hg-card-title text-danger">
+        <span>🏥</span> Nearby 24/7 Emergency Care Facilities
+      </h4>
+      <a href="{{ url_for('facilities.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill">View All on Map</a>
+    </div>
+
+    <div class="row g-3">
+      {% for fac in emergency_facilities %}
+      <div class="col-md-6 col-lg-4">
+        <div class="p-3 bg-light rounded-3 border h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start mb-1">
+              <h6 class="fw-bold mb-0 text-dark">{{ fac.name }}</h6>
+              <span class="badge bg-danger">24/7</span>
+            </div>
+            <div class="text-muted small mb-2">{{ fac.address }}, {{ fac.district }}</div>
+            <div class="small text-secondary mb-2">
+              <strong>Emergency Hours:</strong> {{ fac.operating_hours }}
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+            {% if fac.phone %}
+            <a href="tel:{{ fac.phone }}" class="btn btn-sm btn-outline-success rounded-pill">📞 {{ fac.phone }}</a>
+            {% else %}
+            <a href="tel:108" class="btn btn-sm btn-outline-success rounded-pill">📞 Call 108</a>
+            {% endif %}
+            <a href="https://www.google.com/maps/dir/?api=1&destination={{ fac.latitude }},{{ fac.longitude }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill">🗺️ Directions</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal to Add Personal Contact -->
+<div class="modal fade" id="addContactModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content rounded-4 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Add Personal Emergency Contact</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" action="{{ url_for('emergency.add_contact') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label-hg">Contact Name *</label>
+            <input type="text" name="name" class="form-control form-control-hg" placeholder="e.g. Saritha (ASHA Worker)" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label-hg">Phone Number *</label>
+            <input type="tel" name="phone_number" class="form-control form-control-hg" placeholder="+91 98765 00000" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label-hg">Relationship / Role</label>
+            <select name="relationship" class="form-select form-control-hg">
+              <option value="ASHA Worker">ASHA Worker</option>
+              <option value="ANM Nurse">ANM Nurse / Sub-Centre Staff</option>
+              <option value="Spouse">Spouse / Partner</option>
+              <option value="Parent / Relative">Parent / Relative</option>
+              <option value="Local Doctor">Local Doctor</option>
+              <option value="Neighbor">Neighbor</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label-hg">Notes</label>
+            <input type="text" name="description" class="form-control form-control-hg" placeholder="e.g. Has vehicle for hospital transport">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn-hg-primary">Save Contact</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

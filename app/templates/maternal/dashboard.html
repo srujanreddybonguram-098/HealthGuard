@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Maternal Healthcare Dashboard - HealthGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header Banner -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <span class="badge bg-purple text-white px-3 py-1 rounded-pill fw-semibold" style="background:#6f42c1;">MATERNAL CARE HUB</span>
+      <h2 class="fw-bold mt-1" style="color: var(--dark-blue);">Pregnancy & Antenatal Care (ANC)</h2>
+      {% if mother_profile and mother_profile.user_id != current_user.id %}
+      <p class="text-muted small mb-0">Viewing record for <strong>{{ mother_profile.user.full_name }}</strong> ({{ mother_profile.village or 'Rural Ward' }}, {{ mother_profile.district or 'District' }}).</p>
+      {% else %}
+      <p class="text-muted small mb-0">Track gestational milestones, checkups, and verified health education tips.</p>
+      {% endif %}
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('maternal.new_pregnancy') }}" class="btn-hg-primary">
+        ➕ Register Pregnancy
+      </a>
+      <a href="{{ url_for('emergency.index') }}" class="btn-hg-emergency">
+        🚨 Maternal Ambulance (102)
+      </a>
+    </div>
+  </div>
+
+  {% if active_pregnancy and edd_data %}
+  <!-- Active Pregnancy Card -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8">
+      <div class="hg-card h-100">
+        <div class="hg-card-header">
+          <h4 class="hg-card-title">
+            <span>🤰</span> Active Pregnancy Tracker
+          </h4>
+          <span class="badge bg-success rounded-pill px-3 py-2 text-uppercase">Active Pregnancy</span>
+        </div>
+
+        <div class="row g-3 text-center mb-4">
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded-3">
+              <div class="text-muted small">Last Menstrual Period (LMP)</div>
+              <div class="fs-5 fw-bold text-dark">{{ active_pregnancy.last_menstrual_period|format_date }}</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded-3 border-start border-4 border-primary">
+              <div class="text-muted small">Estimated Delivery Date (EDD)*</div>
+              <div class="fs-5 fw-bold text-primary">{{ edd_data.estimated_delivery_date|format_date }}</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="p-3 bg-light rounded-3">
+              <div class="text-muted small">Current Gestation</div>
+              <div class="fs-5 fw-bold text-success">{{ edd_data.gestational_display }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gestational Progress Bar -->
+        <div class="mb-4">
+          <div class="d-flex justify-content-between text-muted small mb-1">
+            <span>{{ edd_data.trimester }}</span>
+            <span class="fw-bold">{{ edd_data.progress_percentage }}% of full term</span>
+          </div>
+          <div class="progress" style="height: 14px; border-radius: 8px;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: {{ edd_data.progress_percentage }}%;" aria-valuenow="{{ edd_data.progress_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+
+        <!-- Clinical Safety Disclaimer Note -->
+        <div class="alert alert-info py-2 px-3 small rounded-3 d-flex align-items-center gap-2 mb-0">
+          <span>ℹ️</span>
+          <div>
+            <strong>Clinical Safety Note:</strong> {{ edd_data.disclaimer }}
+          </div>
+        </div>
+
+        {% if active_pregnancy.high_risk_factors %}
+        <div class="alert alert-warning py-2 px-3 small rounded-3 mt-3 d-flex align-items-center gap-2 mb-0">
+          <span>⚠️</span>
+          <div>
+            <strong>High-Risk Factors Noted:</strong> {{ active_pregnancy.high_risk_factors }}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Rapid Emergency & Delivery Prep Column -->
+    <div class="col-lg-4">
+      <div class="hg-card h-100" style="border-top: 5px solid var(--emergency-red);">
+        <h5 class="fw-bold text-danger mb-3 d-flex align-items-center gap-2">
+          <span>🚨</span> Institutional Delivery Prep
+        </h5>
+        <p class="small text-muted mb-3">
+          Free delivery and post-natal care under <strong>Janani Shishu Suraksha Karyakram (JSSK)</strong> at government facilities.
+        </p>
+
+        <ul class="list-unstyled small d-flex flex-column gap-2 mb-4">
+          <li><strong>Assigned Delivery Facility:</strong> {{ active_pregnancy.delivery_facility or "Nearest 24/7 PHC / CHC" }}</li>
+          <li><strong>Free Maternal Ambulance:</strong> <a href="tel:102" class="fw-bold text-danger text-decoration-none">Call 102</a></li>
+          <li><strong>National Emergency:</strong> <a href="tel:112" class="fw-bold text-danger text-decoration-none">Call 112</a></li>
+        </ul>
+
+        <div class="p-3 bg-light rounded text-center">
+          <div class="small fw-bold text-muted mb-1">Pregnancy Danger Signs:</div>
+          <div class="small text-danger">Severe headache, blurred vision, sudden swelling, vaginal bleeding or leaking. Call 102 immediately!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standard 4 Antenatal Care (ANC) Visits Timeline -->
+  <div class="hg-card mb-4">
+    <div class="hg-card-header">
+      <h4 class="hg-card-title">
+        <span>📋</span> National Guidelines: 4 Antenatal Care (ANC) Checkups
+      </h4>
+      <span class="text-muted small">Ministry of Health and Family Welfare (MoHFW) Protocol</span>
+    </div>
+
+    <div class="row g-3">
+      {% for anc in anc_checkups %}
+      <div class="col-md-6 col-lg-3">
+        <div class="p-3 rounded-3 h-100 border {% if anc.is_completed %}border-success bg-white{% else %}border-secondary-subtle bg-light{% endif %} d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold fs-6">ANC Checkup #{{ anc.checkup_number }}</span>
+              {% if anc.is_completed %}
+                <span class="badge bg-success rounded-pill">✓ Done</span>
+              {% else %}
+                <span class="badge bg-warning text-dark rounded-pill">Due</span>
+              {% endif %}
+            </div>
+
+            <div class="small text-muted mb-1">
+              <strong>Scheduled Window:</strong> {{ anc.scheduled_date|format_date }}
+            </div>
+
+            {% if anc.is_completed %}
+              <div class="small text-success mb-2">
+                <strong>Completed On:</strong> {{ anc.completed_date|format_date }}<br>
+                {% if anc.bp_systolic and anc.bp_diastolic %}BP: {{ anc.bp_systolic }}/{{ anc.bp_diastolic }} mmHg<br>{% endif %}
+                {% if anc.hemoglobin_g_dl %}Hb: {{ anc.hemoglobin_g_dl }} g/dL<br>{% endif %}
+                {% if anc.weight_kg %}Weight: {{ anc.weight_kg }} kg{% endif %}
+              </div>
+            {% else %}
+              <p class="small text-secondary mb-2">
+                {{ anc.notes }}
+              </p>
+            {% endif %}
+          </div>
+
+          <div class="mt-3">
+            <a href="{{ url_for('maternal.record_checkup', pregnancy_id=active_pregnancy.id, checkup_id=anc.id) }}" class="btn btn-sm {% if anc.is_completed %}btn-outline-secondary{% else %}btn-primary{% endif %} w-100 rounded-pill">
+              {% if anc.is_completed %}View / Edit Record{% else %}Record Checkup Findings{% endif %}
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if reminders %}
+  <!-- Active Maternal Reminders -->
+  <div class="hg-card mb-4">
+    <div class="hg-card-header">
+      <h4 class="hg-card-title">
+        <span>🔔</span> Upcoming ANC Reminders
+      </h4>
+    </div>
+    <div class="d-flex flex-column gap-2">
+      {% for rem in reminders %}
+      <div class="p-3 rounded-3 bg-light border-start border-4 border-warning">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <strong class="text-dark">{{ rem.title }}</strong>
+          <span class="badge bg-warning text-dark">Due {{ rem.due_date|format_date }}</span>
+        </div>
+        <p class="small text-muted mb-0">{{ rem.message }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Trimester Health & Nutrition Tips -->
+  <div class="hg-card">
+    <div class="hg-card-header">
+      <h4 class="hg-card-title">
+        <span>🥗</span> Trimester Guidance & Nutrition Education
+      </h4>
+      <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3">{{ edd_data.trimester }}</span>
+    </div>
+
+    <div class="row g-3">
+      {% for tip in health_tips %}
+      <div class="col-md-6 col-lg-3">
+        <div class="p-3 bg-light rounded-3 h-100 border-start border-4 border-info">
+          <h6 class="fw-bold text-dark mb-1">{{ tip.topic }}</h6>
+          <p class="small text-muted mb-0">{{ tip.tip }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% else %}
+  <!-- No Active Pregnancy Recorded -->
+  <div class="hg-card text-center py-5">
+    <span style="font-size: 3.5rem;">🤰</span>
+    <h3 class="fw-bold mt-3" style="color: var(--dark-blue);">No Active Pregnancy Recorded</h3>
+    <p class="text-muted max-w-600 mx-auto mb-4">
+      Register your pregnancy details with your Last Menstrual Period (LMP) date to automatically generate your personalized Antenatal Care (ANC) schedule, Estimated Delivery Date (EDD), and nutritional recommendations.
+    </p>
+    <a href="{{ url_for('maternal.new_pregnancy') }}" class="btn-hg-primary">
+      ➕ Register New Pregnancy
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

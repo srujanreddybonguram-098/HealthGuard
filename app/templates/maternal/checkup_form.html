@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Record Antenatal Care (ANC) Findings - HealthGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="hg-card shadow-md">
+        <div class="hg-card-header">
+          <h4 class="hg-card-title">
+            <span>📋</span> Antenatal Care Visit #{{ checkup.checkup_number }}
+          </h4>
+          <span class="badge bg-primary">Scheduled: {{ checkup.scheduled_date|format_date }}</span>
+        </div>
+
+        <form method="POST" action="{{ url_for('maternal.record_checkup', pregnancy_id=pregnancy.id, checkup_id=checkup.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Date of Visit *</label>
+              <input type="date" name="completed_date" class="form-control form-control-hg" value="{{ checkup.completed_date or '' }}" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">Mother's Weight (kg)</label>
+              <input type="number" step="0.1" name="weight_kg" class="form-control form-control-hg" value="{{ checkup.weight_kg or '' }}" placeholder="e.g. 54.5">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Blood Pressure (Systolic mmHg)</label>
+              <input type="number" name="bp_systolic" class="form-control form-control-hg" value="{{ checkup.bp_systolic or '' }}" placeholder="e.g. 120">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">Blood Pressure (Diastolic mmHg)</label>
+              <input type="number" name="bp_diastolic" class="form-control form-control-hg" value="{{ checkup.bp_diastolic or '' }}" placeholder="e.g. 80">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Hemoglobin (Hb g/dL)</label>
+              <input type="number" step="0.1" name="hemoglobin_g_dl" class="form-control form-control-hg" value="{{ checkup.hemoglobin_g_dl or '' }}" placeholder="e.g. 11.2">
+              <small class="text-muted">Anemia threshold: Hb < 11.0 g/dL. Severe anemia: < 7.0 g/dL.</small>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">Tetanus Toxoid (TT / Td) Administered</label>
+              <select name="tetanus_toxoid_dose" class="form-select form-control-hg">
+                <option value="None" {% if checkup.tetanus_toxoid_dose == 'None' %}selected{% endif %}>None during this visit</option>
+                <option value="TT-1" {% if checkup.tetanus_toxoid_dose == 'TT-1' %}selected{% endif %}>TT-1 / Td-1</option>
+                <option value="TT-2" {% if checkup.tetanus_toxoid_dose == 'TT-2' %}selected{% endif %}>TT-2 / Td-2</option>
+                <option value="TT-Booster" {% if checkup.tetanus_toxoid_dose == 'TT-Booster' %}selected{% endif %}>TT Booster / Td Booster</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Iron & Folic Acid (IFA) Tablets Given</label>
+              <input type="number" name="iron_folic_acid_tablets" class="form-control form-control-hg" value="{{ checkup.iron_folic_acid_tablets or 100 }}" placeholder="e.g. 100 tablets">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">Fetal Heart Rate (bpm)</label>
+              <input type="number" name="fetal_heart_rate_bpm" class="form-control form-control-hg" value="{{ checkup.fetal_heart_rate_bpm or '' }}" placeholder="Normal: 120-160 bpm">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Fundal Height (cm)</label>
+              <input type="number" step="0.5" name="fundal_height_cm" class="form-control form-control-hg" value="{{ checkup.fundal_height_cm or '' }}" placeholder="e.g. 24 cm">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">Conducted By (ANM / ASHA / Medical Officer)</label>
+              <input type="text" name="conducted_by" class="form-control form-control-hg" value="{{ checkup.conducted_by or current_user.full_name }}">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label-hg">Facility / Location</label>
+            <input type="text" name="facility_name" class="form-control form-control-hg" value="{{ checkup.facility_name or 'Primary Health Centre' }}" placeholder="e.g. PHC Shamshabad / Anganwadi Centre">
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label-hg">Clinical Notes & Counseling Provided</label>
+            <textarea name="notes" class="form-control form-control-hg" rows="3">{{ checkup.notes or '' }}</textarea>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('maternal.index') }}" class="btn btn-outline-secondary rounded-pill">Back to Dashboard</a>
+            <button type="submit" class="btn-hg-green">
+              💾 Save ANC Checkup Record
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Community Maternal Health Management - HealthGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-primary text-uppercase px-3 py-1 rounded-pill">Health Personnel Dashboard</span>
+      <h2 class="fw-bold mt-1" style="color: var(--dark-blue);">Community Maternal Healthcare Registry</h2>
+      <p class="text-muted small mb-0">Active pregnancies registered across rural health sub-centres.</p>
+    </div>
+    <a href="{{ url_for('maternal.new_pregnancy') }}" class="btn-hg-primary">
+      ➕ Register Expectant Mother
+    </a>
+  </div>
+
+  <div class="hg-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Mother Name</th>
+            <th>Location</th>
+            <th>LMP Date</th>
+            <th>Estimated Due Date (EDD)</th>
+            <th>ANC Progress</th>
+            <th>Risk Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in registry_rows %}
+          {% set preg = row.pregnancy %}
+          <tr>
+            <td>
+              <div class="fw-bold">{{ preg.mother.user.full_name }}</div>
+              <small class="text-muted">RCH: {{ preg.mother.rch_id or 'Pending' }}</small>
+            </td>
+            <td>
+              <div>{{ preg.mother.village or 'Rural Ward' }}</div>
+              <small class="text-muted">{{ preg.mother.district }}</small>
+            </td>
+            <td>{{ preg.last_menstrual_period|format_date }}</td>
+            <td class="fw-bold text-primary">{{ preg.estimated_delivery_date|format_date }}</td>
+            <td>
+              <span class="badge bg-info-subtle text-info-emphasis rounded-pill">{{ row.completed_anc }}/{{ row.total_anc }} completed</span>
+            </td>
+            <td>
+              {% if preg.high_risk_factors %}
+                <span class="badge bg-danger rounded-pill">⚠️ High Risk</span>
+              {% else %}
+                <span class="badge bg-success-subtle text-success rounded-pill">Normal</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{{ url_for('maternal.view_pregnancy', pregnancy_id=preg.id) }}" class="btn btn-sm btn-outline-primary rounded-pill">View ANC Details</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="text-center py-4 text-muted">No active community pregnancies found in this jurisdiction.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

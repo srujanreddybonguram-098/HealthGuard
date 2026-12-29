@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}Vaccination Management - {{ child.full_name }} | HealthGuard{% endblock %}
+
+{% block content %}
+<!-- Vaccine Top Hero (Green Themed) -->
+<section class="hero-vaccine text-center">
+  <div class="container">
+    <span class="badge bg-white text-success px-3 py-1 rounded-pill fw-bold mb-2 shadow-sm">
+      NATIONAL IMMUNIZATION SCHEDULE (UIP)
+    </span>
+    <h1 class="hero-title text-white">Smart Vaccination Tracker</h1>
+    <p class="hero-subtitle text-white-50">
+      Individualized schedules, due dates, and digital records for {{ child.full_name }}.
+    </p>
+
+    <!-- Stat Badges in Hero -->
+    <div class="d-flex justify-content-center gap-3 flex-wrap mt-3">
+      <div class="p-2 px-3 rounded-pill bg-white-10 text-white border border-white-50 small" style="background: rgba(255,255,255,0.15);">
+        <strong>Total UIP Doses:</strong> {{ stats.total }}
+      </div>
+      <div class="p-2 px-3 rounded-pill bg-white-10 text-white border border-white-50 small" style="background: rgba(255,255,255,0.15);">
+        <strong>Completed:</strong> {{ stats.completed }} ({{ stats.percentage }}%)
+      </div>
+      <div class="p-2 px-3 rounded-pill bg-white-10 text-white border border-white-50 small" style="background: rgba(255,255,255,0.15);">
+        <strong>Due Now:</strong> {{ stats.due }}
+      </div>
+      <div class="p-2 px-3 rounded-pill bg-white-10 text-white border border-white-50 small" style="background: rgba(255,255,255,0.15);">
+        <strong>Overdue:</strong> {{ stats.overdue }}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container py-4">
+  <!-- Child Profile Header Card -->
+  <div class="hg-card shadow-sm" style="margin-top: -30px; position: relative; z-index: 10;">
+    <div class="row align-items-center g-3">
+      <div class="col-md-5 d-flex align-items-center gap-3">
+        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-sm" style="width: 64px; height: 64px; background: {% if child.gender == 'female' %}#e83e8c{% else %}#28a745{% endif %}; font-size: 1.8rem;">
+          {% if child.gender == 'female' %}👧{% else %}👦{% endif %}
+        </div>
+        <div>
+          <h3 class="fw-bold mb-0 text-dark">{{ child.full_name }}</h3>
+          <div class="text-muted small">
+            <span>DOB: <strong>{{ child.date_of_birth|format_date }}</strong></span> &bull;
+            <span>Age: <strong class="text-success">{{ child.calculate_age() }}</strong></span>
+          </div>
+          <small class="text-muted">RCH ID: {{ child.rch_child_id or 'Not Assigned' }}</small>
+        </div>
+      </div>
+
+      <!-- Child Switcher & Print / Export buttons -->
+      <div class="col-md-7 d-flex flex-wrap justify-content-md-end gap-2 align-items-center">
+        {% if sibling_children|length > 1 %}
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-pill" type="button" data-bs-toggle="dropdown">
+            Switch Child: {{ child.full_name }}
+          </button>
+          <ul class="dropdown-menu">
+            {% for s in sibling_children %}
+              <li><a class="dropdown-item {% if s.id == child.id %}active{% endif %}" href="{{ url_for('vaccination.child_schedule', child_id=s.id) }}">{{ s.full_name }} ({{ s.calculate_age() }})</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <a href="{{ url_for('vaccination.immunization_card', child_id=child.id) }}" class="btn btn-sm btn-outline-primary rounded-pill d-inline-flex align-items-center gap-1">
+          🖨️ Printable Card
+        </a>
+
+        <a href="{{ url_for('vaccination.export_csv', child_id=child.id) }}" class="btn btn-sm btn-outline-success rounded-pill d-inline-flex align-items-center gap-1">
+          📥 Export CSV
+        </a>
+
+        <a href="{{ url_for('child.new_child') }}" class="btn btn-sm btn-success rounded-pill d-inline-flex align-items-center gap-1">
+          ➕ Add Child
+        </a>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="mt-3 pt-3 border-top">
+      <div class="d-flex justify-content-between small text-muted mb-1">
+        <span>Immunization Completion Rate</span>
+        <span class="fw-bold text-success">{{ stats.percentage }}%</span>
+      </div>
+      <div class="progress" style="height: 12px; border-radius: 6px;">
+        <div class="progress-bar bg-success progress-bar-striped" role="progressbar" style="width: {{ stats.percentage }}%;" aria-valuenow="{{ stats.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Controls -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center my-4 gap-2">
+    <div class="d-flex flex-wrap gap-1" role="group" id="vaccineFilterGroup" data-initial-filter="{{ active_filter }}">
+      <button type="button" class="btn btn-outline-secondary rounded-pill vaccine-filter-btn px-3 {% if active_filter == 'all' %}active{% endif %}" data-filter="all">All Vaccines</button>
+      <button type="button" class="btn btn-outline-success rounded-pill vaccine-filter-btn px-3 {% if active_filter == 'completed' %}active{% endif %}" data-filter="completed">Completed ({{ stats.completed }})</button>
+      <button type="button" class="btn btn-outline-warning rounded-pill vaccine-filter-btn px-3 {% if active_filter == 'due' %}active{% endif %}" data-filter="due">Due Soon ({{ stats.due }})</button>
+      <button type="button" class="btn btn-outline-danger rounded-pill vaccine-filter-btn px-3 {% if active_filter == 'overdue' %}active{% endif %}" data-filter="overdue">Overdue ({{ stats.overdue }})</button>
+      <button type="button" class="btn btn-outline-primary rounded-pill vaccine-filter-btn px-3 {% if active_filter == 'upcoming' %}active{% endif %}" data-filter="upcoming">Upcoming ({{ stats.upcoming }})</button>
+    </div>
+
+    <div class="small text-muted">
+      <strong>Reference:</strong> {{ uip_source }}
+    </div>
+  </div>
+
+  <!-- Vaccination Schedule Timeline -->
+  <div class="timeline-container">
+    <div class="timeline-line"></div>
+
+    {% for period, recs in grouped_records.items() %}
+      {% if recs|length > 0 %}
+      <div class="timeline-block" data-period="{{ period }}">
+        <!-- Dot status -->
+        {% set completed_count = recs|selectattr('is_completed')|list|length %}
+        {% set due_count = recs|selectattr('status', 'equalto', 'due')|list|length %}
+        {% set overdue_count = recs|selectattr('status', 'equalto', 'overdue')|list|length %}
+
+        <div class="timeline-dot {% if completed_count == recs|length %}completed{% elif overdue_count > 0 %}overdue{% elif due_count > 0 %}due{% endif %}"></div>
+
+        <div class="timeline-header">
+          <span>📅</span> {{ period }}
+          <span class="badge bg-light text-secondary border small" style="font-size: 0.75rem;">
+            {{ completed_count }}/{{ recs|length }} Doses Given
+          </span>
+        </div>
+
+        <div class="vaccine-list-group">
+          {% for r in recs %}
+          <div class="vaccine-row" data-status="{{ r.status }}">
+            <div class="flex-grow-1">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="fw-bold text-dark fs-6">{{ r.vaccine.name }}</span>
+                <span class="badge bg-light text-muted border" style="font-size:0.75rem;">{{ r.vaccine.dose_label }}</span>
+                {% if r.vaccine.route %}
+                  <span class="text-muted small" style="font-size:0.8rem;">({{ r.vaccine.route }})</span>
+                {% endif %}
+              </div>
+              <div class="text-secondary small mb-1">
+                <strong>Prevents:</strong> {{ r.vaccine.disease_prevented }}
+              </div>
+              <div class="text-muted small">
+                <span>Scheduled Due Date: <strong>{{ r.due_date|format_date }}</strong></span>
+                {% if r.is_completed %}
+                  &bull; <span class="text-success fw-bold">Administered on {{ r.administered_date|format_date }}</span>
+                  {% if r.administered_by %} by {{ r.administered_by }}{% endif %}
+                  {% if r.facility_name %} at {{ r.facility_name }}{% endif %}
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Status Badge and Action -->
+            <div class="d-flex align-items-center gap-2">
+              {% if r.status == 'completed' %}
+                <span class="status-badge status-completed">✓ Completed</span>
+                <form method="POST" action="{{ url_for('vaccination.update_record', record_id=r.id) }}" class="d-inline" onsubmit="return confirm('Undo completion for this vaccine dose?')">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="undo">
+                  <button type="submit" class="btn btn-sm btn-link text-muted small p-0 ms-1" title="Undo completion">Undo</button>
+                </form>
+              {% elif r.status == 'due' %}
+                <span class="status-badge status-due">! Due Soon</span>
+                <button type="button" class="btn btn-sm btn-success rounded-pill px-3 btn-open-administer" data-record-id="{{ r.id }}" data-vaccine-name="{{ r.vaccine.name }}" data-target-period="{{ r.vaccine.target_period }}">
+                  ✓ Mark Done
+                </button>
+              {% elif r.status == 'overdue' %}
+                <span class="status-badge status-overdue">⚠ Overdue</span>
+                <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 btn-open-administer" data-record-id="{{ r.id }}" data-vaccine-name="{{ r.vaccine.name }}" data-target-period="{{ r.vaccine.target_period }}">
+                  ✓ Mark Done
+                </button>
+              {% else %}
+                <span class="status-badge status-upcoming">Upcoming</span>
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 btn-open-administer" data-record-id="{{ r.id }}" data-vaccine-name="{{ r.vaccine.name }}" data-target-period="{{ r.vaccine.target_period }}">
+                  Record Dose
+                </button>
+              {% endif %}
+
+              <!-- Info Trigger -->
+              <button type="button" class="btn btn-sm btn-light border rounded-circle text-muted" data-bs-toggle="modal" data-bs-target="#infoModal{{ r.id }}" title="Clinical Guidance">
+                ℹ️
+              </button>
+            </div>
+          </div>
+
+          <!-- Vaccine Clinical Information Modal -->
+          <div class="modal fade" id="infoModal{{ r.id }}" tabindex="-1" aria-labelledby="infoModalLabel{{ r.id }}" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content rounded-4">
+                <div class="modal-header">
+                  <h5 class="modal-title fw-bold" id="infoModalLabel{{ r.id }}">{{ r.vaccine.name }}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body small">
+                  <h6 class="fw-bold text-primary">Diseases Prevented</h6>
+                  <p class="mb-3">{{ r.vaccine.disease_prevented }}</p>
+
+                  <h6 class="fw-bold text-primary">Recommended Timing & Route</h6>
+                  <p class="mb-3">
+                    <strong>Age Window:</strong> {{ r.vaccine.target_period }}<br>
+                    <strong>Dosage:</strong> {{ r.vaccine.dose_label }}<br>
+                    <strong>Route of Administration:</strong> {{ r.vaccine.route }}
+                  </p>
+
+                  <h6 class="fw-bold text-primary">Description & Clinical Guidance</h6>
+                  <p class="mb-3">{{ r.vaccine.description }}</p>
+
+                  {% if r.vaccine.clinical_notes %}
+                  <div class="p-2 bg-light rounded border mb-3">
+                    <strong>Field Guidance (MoHFW UIP):</strong><br>
+                    {{ r.vaccine.clinical_notes }}
+                  </div>
+                  {% endif %}
+
+                  <div class="text-muted" style="font-size:0.75rem;">
+                    <strong>Source:</strong> {{ r.vaccine.source_authority }}
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary btn-sm rounded-pill" data-bs-dismiss="modal">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Modal for Recording Vaccine Administration -->
+<div class="modal fade" id="administerModal" tabindex="-1" aria-labelledby="administerModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content rounded-4 shadow">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title fw-bold" id="administerModalLabel">Record Vaccine Administration</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" id="administerForm" action="{{ url_for('vaccination.update_record', record_id=0) }}" onsubmit="document.getElementById('administerForm').action = '/vaccination/record/' + document.getElementById('modalRecordId').value + '/update'">
+        <div class="modal-body">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="record_id" id="modalRecordId">
+          <input type="hidden" name="action" value="complete">
+
+          <div class="p-2 rounded bg-light mb-3">
+            <span class="text-muted small">Vaccine Dose:</span>
+            <h6 class="fw-bold text-dark mb-0" id="modalVaccineTitle"></h6>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label-hg">Date Administered *</label>
+            <input type="date" name="administered_date" id="modalAdminDate" class="form-control form-control-hg" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label-hg">Healthcare Centre / Facility *</label>
+            <input type="text" name="facility_name" class="form-control form-control-hg" value="Primary Health Centre (PHC)" required>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Administered By (ANM / ASHA / Nurse)</label>
+              <input type="text" name="administered_by" class="form-control form-control-hg" value="{{ current_user.full_name }}" placeholder="Staff Name">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">Vaccine Batch / Lot Number</label>
+              <input type="text" name="batch_number" class="form-control form-control-hg" placeholder="e.g. VAC-2026-X9">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label-hg">Notes / Observations (if any)</label>
+            <textarea name="notes" class="form-control form-control-hg" rows="2" placeholder="e.g. Paracetamol drops given for fever. No adverse reactions observed."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn-hg-green">
+            💾 Save Immunization Record
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/vaccination.js') }}"></script>
+{% endblock %}

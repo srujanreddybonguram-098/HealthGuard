@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Register Pregnancy - HealthGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="hg-card shadow-md">
+        <div class="hg-card-header">
+          <h4 class="hg-card-title">
+            <span>🤰</span> Register New Pregnancy
+          </h4>
+          <a href="{{ url_for('maternal.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill">Cancel</a>
+        </div>
+
+        <form method="POST" action="{{ url_for('maternal.new_pregnancy') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label-hg">Date of Last Menstrual Period (LMP) *</label>
+            <input type="date" name="last_menstrual_period" class="form-control form-control-hg" required>
+            <small class="text-muted">Used to calculate Estimated Delivery Date (EDD) via Naegele's rule (LMP + 280 days).</small>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label-hg">Gravida (Total Pregnancies)</label>
+              <input type="number" name="gravida" class="form-control form-control-hg" value="1" min="1" max="15">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label-hg">Parity (Previous Deliveries)</label>
+              <input type="number" name="parity" class="form-control form-control-hg" value="0" min="0" max="15">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label-hg">Designated Delivery Facility (PHC / CHC / District Hospital)</label>
+            <input type="text" name="delivery_facility" class="form-control form-control-hg" placeholder="e.g. Community Health Centre (CHC) Shamshabad">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label-hg">High-Risk Factors (if any diagnosed)</label>
+            <textarea name="high_risk_factors" class="form-control form-control-hg" rows="2" placeholder="e.g. Severe Anemia (Hb < 7), Hypertension, Gestational Diabetes, Multiple Gestation, previous C-section."></textarea>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label-hg">Notes / Clinical Observations</label>
+            <textarea name="notes" class="form-control form-control-hg" rows="2" placeholder="Blood tests conducted at Anganwadi, dietary counseling provided, etc."></textarea>
+          </div>
+
+          <div class="alert alert-light border small text-muted mb-4">
+            🛡️ <strong>Privacy & Security:</strong> Maternal health records are protected by role-based authorization and are accessible only to you and authorized healthcare providers.
+          </div>
+
+          <button type="submit" class="btn-hg-primary w-100 justify-content-center py-2">
+            Calculate EDD & Generate ANC Schedule
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

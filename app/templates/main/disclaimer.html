@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Healthcare Safety & Clinical Disclaimer - HealthGuard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="hg-card shadow-sm">
+        <div class="text-center mb-4">
+          <span style="font-size: 3rem;">⚖️</span>
+          <h2 class="fw-bold mt-2" style="color: var(--dark-blue);">Clinical & Safety Disclaimer</h2>
+          <p class="text-muted small">Please read carefully before using HealthGuard</p>
+        </div>
+
+        <div class="p-3 bg-light rounded-3 mb-4 border-start border-4 border-warning">
+          <strong>Summary:</strong> HealthGuard is an informational healthcare record management and reminder system. It does not provide medical diagnosis, treatment prescriptions, or definitive medical opinions.
+        </div>
+
+        <h5 class="fw-bold text-primary mt-4">1. Not a Substitute for Medical Care</h5>
+        <p class="text-muted">
+          HealthGuard is designed to support rural families, expectant mothers, and auxiliary health workers by digitizing immunization records and pregnancy milestones. It is not an automated medical diagnostic tool. All clinical care, medical decisions, and emergency treatments must be performed by certified doctors, Auxiliary Nurse Midwives (ANM), or accredited healthcare practitioners at certified medical institutions.
+        </p>
+
+        <h5 class="fw-bold text-primary mt-4">2. Pregnancy Due Date (EDD) Estimation</h5>
+        <p class="text-muted">
+          Calculated delivery dates in HealthGuard are generated using Naegele's clinical rule (LMP + 280 days). These dates are strictly estimations. Fewer than 5% of deliveries occur exactly on the estimated delivery date, with normal term birth taking place between 37 and 42 weeks of gestation. Expectant mothers must undergo ultrasound and clinical examinations at their local Primary Health Centre (PHC) or hospital.
+        </p>
+
+        <h5 class="fw-bold text-primary mt-4">3. Universal Immunization Programme (UIP) References</h5>
+        <p class="text-muted">
+          Vaccination schedules, timing windows, doses, and disease descriptions in this application are derived directly from the authoritative National Immunization Schedule published by the <strong>Ministry of Health & Family Welfare (MoHFW), Government of India</strong> under the Universal Immunization Programme (UIP).
+        </p>
+
+        <h5 class="fw-bold text-primary mt-4">4. Emergency Procedures</h5>
+        <p class="text-muted">
+          In cases of emergency, acute labor, excessive bleeding, high fever, or severe trauma, do not wait for digital confirmations. Call the national emergency helpline <strong>112</strong>, the medical ambulance service <strong>108</strong>, or the Janani Shishu Suraksha Karyakram maternal ambulance <strong>102</strong> immediately.
+        </p>
+
+        <h5 class="fw-bold text-primary mt-4">5. Privacy and Record Confidentiality</h5>
+        <p class="text-muted mb-4">
+          Health records stored within HealthGuard are protected through encrypted credential verification and role-based access control. Medical records are not stored in unsecured browser local storage.
+        </p>
+
+        <div class="text-center pt-3 border-top">
+          <a href="{{ url_for('main.index') }}" class="btn-hg-primary">
+            I Understand & Continue to Home
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

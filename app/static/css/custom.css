@@ -1,0 +1,606 @@
+/* HealthGuard Official Design System - Based on BRAND_GUIDELINES.md */
+:root {
+  --primary-blue: #2c5aa0;
+  --dark-blue: #1e3a5f;
+  --healthcare-green: #28a745;
+  --light-teal: #20c997;
+  --emergency-red: #dc3545;
+  --warning-yellow: #ffc107;
+  --bg-color: #f8f9fa;
+  --white-surface: #ffffff;
+  --text-main: #333333;
+  --text-secondary: #666666;
+  --border-color: #e9ecef;
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.12);
+  --radius-card: 18px;
+  --radius-btn: 26px;
+  --radius-input: 12px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.6;
+  color: var(--text-main);
+  background-color: var(--bg-color);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+/* Header & Navigation */
+header.app-header {
+  background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+  color: white;
+  padding: 0.9rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.navbar-brand-custom {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: white !important;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.navbar-brand-custom .shield-icon {
+  font-size: 1.9rem;
+}
+
+.nav-link-custom {
+  color: rgba(255, 255, 255, 0.9) !important;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 8px 16px !important;
+  border-radius: 20px;
+  transition: all 0.25s ease;
+}
+
+.nav-link-custom:hover,
+.nav-link-custom.active {
+  color: white !important;
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.emergency-nav-btn {
+  background: var(--emergency-red) !important;
+  color: white !important;
+  padding: 8px 18px !important;
+  border-radius: var(--radius-btn) !important;
+  font-weight: 700 !important;
+  animation: emergencyPulse 2s infinite;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+@keyframes emergencyPulse {
+  0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+}
+
+/* Hero Section */
+.hero-gradient {
+  background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+  color: white;
+  padding: 70px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-gradient::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.hero-vaccine {
+  background: linear-gradient(135deg, var(--healthcare-green) 0%, var(--light-teal) 100%);
+  color: white;
+  padding: 60px 0;
+}
+
+.hero-title {
+  font-size: 2.8rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+
+.hero-subtitle {
+  font-size: 1.3rem;
+  opacity: 0.92;
+  margin-bottom: 1.5rem;
+}
+
+.hero-desc {
+  font-size: 1.1rem;
+  opacity: 0.88;
+  max-width: 720px;
+  margin-bottom: 2rem;
+}
+
+/* Feature Pills in Hero */
+.hero-features-bar {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+
+.hero-pill {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  padding: 1rem 1.4rem;
+  border-radius: var(--radius-card);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.hero-pill-icon {
+  font-size: 1.8rem;
+}
+
+.hero-pill-text h5 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.hero-pill-text p {
+  font-size: 0.88rem;
+  margin: 0;
+  opacity: 0.85;
+}
+
+/* Primary & Action Buttons */
+.btn-hg-primary {
+  background: var(--primary-blue);
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: var(--radius-btn);
+  font-weight: 600;
+  transition: all 0.25s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-hg-primary:hover {
+  background: #234880;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(44, 90, 160, 0.35);
+}
+
+.btn-hg-green {
+  background: var(--healthcare-green);
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: var(--radius-btn);
+  font-weight: 600;
+  transition: all 0.25s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-hg-green:hover {
+  background: #218838;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(40, 167, 69, 0.35);
+}
+
+.btn-hg-emergency {
+  background: var(--emergency-red);
+  color: white;
+  border: none;
+  padding: 12px 28px;
+  border-radius: var(--radius-btn);
+  font-weight: 700;
+  transition: all 0.25s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-hg-emergency:hover {
+  background: #c82333;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(220, 53, 69, 0.4);
+}
+
+.btn-hg-outline-white {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  padding: 10px 24px;
+  border-radius: var(--radius-btn);
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+
+.btn-hg-outline-white:hover {
+  background: white;
+  color: var(--primary-blue);
+  transform: translateY(-2px);
+}
+
+/* Card Styling */
+.hg-card {
+  background: var(--white-surface);
+  border-radius: var(--radius-card);
+  padding: 1.8rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+  transition: all 0.3s ease;
+  margin-bottom: 1.5rem;
+}
+
+.hg-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.hg-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.2rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.hg-card-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--dark-blue);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Service Cards */
+.service-card {
+  background: white;
+  border-radius: var(--radius-card);
+  padding: 2.2rem 1.8rem;
+  box-shadow: var(--shadow-sm);
+  border-top: 5px solid var(--primary-blue);
+  transition: all 0.35s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.service-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-lg);
+}
+
+.service-card.vaccination {
+  border-top-color: var(--healthcare-green);
+}
+
+.service-card.locator {
+  border-top-color: var(--primary-blue);
+}
+
+.service-card.emergency {
+  border-top-color: var(--emergency-red);
+}
+
+.service-icon {
+  font-size: 2.8rem;
+  margin-bottom: 1.2rem;
+}
+
+.service-features {
+  list-style: none;
+  padding: 0;
+  margin: 1.2rem 0;
+  flex: 1;
+}
+
+.service-features li {
+  padding: 0.4rem 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.service-features li::before {
+  content: "✓";
+  color: var(--healthcare-green);
+  font-weight: bold;
+}
+
+/* Status Badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.status-completed {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-due {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-overdue {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.status-upcoming {
+  background: #cce5ff;
+  color: #004085;
+}
+
+/* Timeline Layout for Vaccination Schedule */
+.timeline-container {
+  position: relative;
+  padding-left: 28px;
+  margin: 2rem 0;
+}
+
+.timeline-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 8px;
+  width: 4px;
+  background: #e2e8f0;
+  border-radius: 2px;
+}
+
+.timeline-block {
+  position: relative;
+  margin-bottom: 2.5rem;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -28px;
+  top: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  border: 4px solid var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.2);
+}
+
+.timeline-dot.completed {
+  border-color: var(--healthcare-green);
+  box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.2);
+}
+
+.timeline-dot.due {
+  border-color: var(--warning-yellow);
+  box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.3);
+}
+
+.timeline-dot.overdue {
+  border-color: var(--emergency-red);
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.3);
+}
+
+.timeline-header {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--dark-blue);
+  margin-bottom: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.vaccine-list-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.vaccine-row {
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1rem 1.4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  transition: all 0.2s ease;
+}
+
+.vaccine-row:hover {
+  border-color: #cbd5e1;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Leaflet Map & Facilities Layout */
+.facility-map-wrapper {
+  height: 520px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+  position: relative;
+}
+
+#leafletMap {
+  width: 100%;
+  height: 100%;
+}
+
+.facility-scroll-panel {
+  max-height: 520px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.facility-card-item {
+  background: white;
+  border-radius: 14px;
+  padding: 1.2rem;
+  margin-bottom: 0.9rem;
+  border: 1px solid var(--border-color);
+  border-left: 5px solid var(--primary-blue);
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+.facility-card-item:hover {
+  background: #fdfdfd;
+  transform: translateX(4px);
+  box-shadow: var(--shadow-sm);
+}
+
+.facility-card-item.hospital { border-left-color: var(--emergency-red); }
+.facility-card-item.phc { border-left-color: var(--primary-blue); }
+.facility-card-item.chc { border-left-color: #6f42c1; }
+.facility-card-item.clinic { border-left-color: #0dcaf0; }
+.facility-card-item.pharmacy { border-left-color: var(--healthcare-green); }
+
+/* Emergency Hotlines Cards */
+.emergency-hotline-card {
+  background: white;
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  border: 1px solid var(--border-color);
+  border-top: 5px solid var(--emergency-red);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s ease;
+  height: 100%;
+}
+
+.emergency-hotline-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.hotline-number-btn {
+  background: var(--emergency-red);
+  color: white !important;
+  font-size: 1.5rem;
+  font-weight: 800;
+  padding: 10px 20px;
+  border-radius: var(--radius-btn);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  box-shadow: 0 4px 14px rgba(220, 53, 69, 0.3);
+}
+
+.hotline-number-btn:hover {
+  background: #bd2130;
+}
+
+/* Forms */
+.form-control-hg {
+  border-radius: var(--radius-input);
+  padding: 10px 16px;
+  border: 1px solid #ced4da;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control-hg:focus {
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.15);
+  outline: none;
+}
+
+.form-label-hg {
+  font-weight: 600;
+  color: var(--dark-blue);
+  margin-bottom: 0.4rem;
+  font-size: 0.92rem;
+}
+
+/* Footer */
+footer.app-footer {
+  background: var(--dark-blue);
+  color: white;
+  padding: 50px 0 25px;
+  margin-top: auto;
+}
+
+footer a {
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+footer a:hover {
+  color: white;
+  text-decoration: underline;
+}
+
+/* Utility Width Helpers */
+.max-w-700 { max-width: 700px; }
+.max-w-600 { max-width: 600px; }
+
+/* Responsive Tweaks */
+@media (max-width: 768px) {
+  .hero-title { font-size: 2.1rem; }
+  .facility-map-wrapper { height: 360px; }
+  .facility-scroll-panel { max-height: 400px; }
+  .hero-features-bar { flex-direction: column; gap: 0.8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Healthcare Analytics Dashboard - HealthGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-primary text-uppercase px-3 py-1 rounded-pill">DATABASE-BACKED ANALYTICS</span>
+      <h2 class="fw-bold mt-1" style="color: var(--dark-blue);">Rural Maternal & Child Healthcare Metrics</h2>
+      <p class="text-muted small mb-0">Real-time indicators derived from registered patients, checkups, and immunization events.</p>
+    </div>
+  </div>
+
+  <!-- 4 Key Stat Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+      <div class="hg-card p-3 mb-0 border-start border-4 border-success">
+        <div class="text-muted small fw-semibold text-uppercase">UIP Immunization Coverage</div>
+        <div class="fs-2 fw-bold text-success">{{ vaccine_stats.completion_rate }}%</div>
+        <div class="text-muted small">{{ vaccine_stats.completed }} doses administered</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="hg-card p-3 mb-0 border-start border-4 border-primary">
+        <div class="text-muted small fw-semibold text-uppercase">Registered Children</div>
+        <div class="fs-2 fw-bold text-primary">{{ total_children }}</div>
+        <div class="text-muted small">Tracking birth to 16 years</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="hg-card p-3 mb-0 border-start border-4" style="border-left-color: #6f42c1 !important;">
+        <div class="text-muted small fw-semibold text-uppercase">Active Pregnancies</div>
+        <div class="fs-2 fw-bold" style="color: #6f42c1;">{{ active_pregnancies }}</div>
+        <div class="text-muted small">Total mothers: {{ total_mothers }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="hg-card p-3 mb-0 border-start border-4 border-danger">
+        <div class="text-muted small fw-semibold text-uppercase">Facilities Mapped</div>
+        <div class="fs-2 fw-bold text-danger">{{ total_facilities }}</div>
+        <div class="text-muted small">PHCs, CHCs, & Hospitals</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart.js Visualization Grid -->
+  <div class="row g-4 mb-4">
+    <!-- Chart 1: Vaccination Status Doughnut -->
+    <div class="col-lg-6">
+      <div class="hg-card h-100">
+        <div class="hg-card-header">
+          <h5 class="hg-card-title">
+            <span>💉</span> Universal Immunization Status Breakdown
+          </h5>
+          <span class="badge bg-light text-muted border">{{ vaccine_stats.total }} Total Records</span>
+        </div>
+        <div style="height: 280px; position: relative;">
+          <canvas id="vaccineChart"></canvas>
+        </div>
+        <div class="row text-center mt-3 pt-3 border-top g-2 small text-muted">
+          <div class="col-3"><strong class="text-success">{{ vaccine_stats.completed }}</strong> Completed</div>
+          <div class="col-3"><strong class="text-warning">{{ vaccine_stats.due }}</strong> Due Soon</div>
+          <div class="col-3"><strong class="text-danger">{{ vaccine_stats.overdue }}</strong> Overdue</div>
+          <div class="col-3"><strong class="text-primary">{{ vaccine_stats.upcoming }}</strong> Upcoming</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 2: Antenatal Care Checkup Bar Chart -->
+    <div class="col-lg-6">
+      <div class="hg-card h-100">
+        <div class="hg-card-header">
+          <h5 class="hg-card-title">
+            <span>🤰</span> Completed Antenatal Care (ANC) Visits
+          </h5>
+          <span class="badge bg-light text-muted border">MoHFW 4-Checkup Protocol</span>
+        </div>
+        <div style="height: 280px; position: relative;">
+          <canvas id="ancChart"></canvas>
+        </div>
+        <div class="text-center mt-3 pt-3 border-top small text-muted">
+          Distribution of completed ANC visits across trimester milestones.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Secondary Metrics: Child Age Groups & Facility Categories -->
+  <div class="row g-4">
+    <!-- Age Group Distribution -->
+    <div class="col-lg-6">
+      <div class="hg-card h-100">
+        <h5 class="hg-card-title mb-3">
+          <span>👶</span> Child Age Cohorts
+        </h5>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Age Cohort</th>
+                <th class="text-end">Registered Count</th>
+                <th style="width: 40%;">Proportion</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for group, count in age_groups.items() %}
+              <tr>
+                <td class="fw-semibold">{{ group }}</td>
+                <td class="text-end fw-bold">{{ count }}</td>
+                <td>
+                  {% set pct = (count / total_children * 100)|int if total_children > 0 else 0 %}
+                  <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: {{ pct }}%;"></div>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Facility Types -->
+    <div class="col-lg-6">
+      <div class="hg-card h-100">
+        <h5 class="hg-card-title mb-3">
+          <span>🏥</span> Mapped Facilities by Category
+        </h5>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Facility Category</th>
+                <th class="text-end">Mapped Units</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ftype, count in facility_types.items() %}
+              <tr>
+                <td class="fw-semibold">{{ ftype }}</td>
+                <td class="text-end fw-bold text-primary">{{ count }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

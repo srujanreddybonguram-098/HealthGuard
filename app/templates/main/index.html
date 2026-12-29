@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}HealthGuard - Mobile Health App for Maternal & Child Care in Rural Areas{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient">
+  <div class="container position-relative">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="badge bg-white text-primary px-3 py-2 rounded-pill fw-bold mb-3 shadow-sm" style="font-size: 0.85rem;">
+          🏥 RURAL MATERNAL & CHILD HEALTHCARE PLATFORM
+        </span>
+        <h1 class="hero-title text-white">Your Health, Our Priority</h1>
+        <p class="hero-subtitle text-white-50">
+          Care, closer to home. Accessible maternal records, child immunization schedules, and emergency response.
+        </p>
+        <p class="hero-desc text-white-50">
+          Built specifically for rural mothers, families, and grassroots health workers (ASHA, ANM) to ensure timely antenatal checkups, complete childhood vaccinations under the National UIP schedule, and instant emergency dispatch.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="{{ url_for('maternal.index') }}" class="btn-hg-primary shadow">
+            🤰 Maternal Care & EDD
+          </a>
+          <a href="{{ url_for('vaccination.index') }}" class="btn-hg-green shadow">
+            💉 Smart Vaccination Tracking
+          </a>
+          <a href="{{ url_for('facilities.index') }}" class="btn-hg-outline-white">
+            📍 Find Facilities
+          </a>
+          <a href="{{ url_for('emergency.index') }}" class="btn-hg-emergency shadow">
+            🚨 Emergency (112)
+          </a>
+        </div>
+      </div>
+
+      <!-- Hero Features Bar -->
+      <div class="col-lg-4">
+        <div class="d-flex flex-column gap-3">
+          <div class="hero-pill">
+            <span class="hero-pill-icon">💉</span>
+            <div class="hero-pill-text">
+              <h5>Universal Immunization</h5>
+              <p>Verified Indian UIP schedule from birth to 16 years</p>
+            </div>
+          </div>
+          <div class="hero-pill">
+            <span class="hero-pill-icon">🤰</span>
+            <div class="hero-pill-text">
+              <h5>Maternal Care (ANC)</h5>
+              <p>Estimated Due Date & 4 key antenatal checkups</p>
+            </div>
+          </div>
+          <div class="hero-pill">
+            <span class="hero-pill-icon">📍</span>
+            <div class="hero-pill-text">
+              <h5>Nearest PHC / CHC Finder</h5>
+              <p>Real GPS geolocation & verified rural health centres</p>
+            </div>
+          </div>
+          <div class="hero-pill">
+            <span class="hero-pill-icon">🚑</span>
+            <div class="hero-pill-text">
+              <h5>Instant 102 / 108 Dispatch</h5>
+              <p>One-touch calling for maternal & medical ambulance</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Healthcare Impact Stats Bar -->
+<section class="py-4 bg-white border-bottom shadow-sm">
+  <div class="container">
+    <div class="row text-center g-3">
+      <div class="col-6 col-md-3">
+        <div class="p-2">
+          <div class="display-6 fw-bold text-primary">{{ compliance_rate }}%</div>
+          <div class="text-muted small fw-semibold text-uppercase">Vaccine Compliance Rate</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-2">
+          <div class="display-6 fw-bold text-success">{{ total_children }}</div>
+          <div class="text-muted small fw-semibold text-uppercase">Registered Children</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-2">
+          <div class="display-6 fw-bold" style="color: #6f42c1;">{{ total_mothers }}</div>
+          <div class="text-muted small fw-semibold text-uppercase">Registered Mothers</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-2">
+          <div class="display-6 fw-bold text-danger">{{ total_facilities }}</div>
+          <div class="text-muted small fw-semibold text-uppercase">Verified Facilities Mapped</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Essential Healthcare Services Grid -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-bold mb-2">CORE MODULES</span>
+      <h2 class="fw-bold" style="color: var(--dark-blue);">Essential Healthcare Services</h2>
+      <p class="text-muted max-w-700 mx-auto">
+        Designed for rural communities with low bandwidth compatibility and clear mobile navigation.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <!-- 1. Maternal Healthcare -->
+      <div class="col-lg-3 col-md-6">
+        <div class="service-card" style="border-top-color: #6f42c1;">
+          <div class="service-icon">🤰</div>
+          <h4 class="fw-bold mb-2">Maternal Healthcare</h4>
+          <p class="text-muted small">Comprehensive pregnancy tracking, EDD calculations, and 4 essential ANC checkups.</p>
+          <ul class="service-features">
+            <li>LMP & Naegele's Rule EDD</li>
+            <li>Trimester gestational tracking</li>
+            <li>4 Antenatal checkup milestones</li>
+            <li>High-risk pregnancy alerts</li>
+            <li>Institutional delivery planning</li>
+          </ul>
+          <a href="{{ url_for('maternal.index') }}" class="btn btn-outline-primary rounded-pill mt-auto w-100 fw-semibold">
+            Track Maternal Care &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. Vaccination Management -->
+      <div class="col-lg-3 col-md-6">
+        <div class="service-card vaccination">
+          <div class="service-icon">💉</div>
+          <h4 class="fw-bold mb-2">Vaccination Management</h4>
+          <p class="text-muted small">Complete immunization schedule tracking according to the national UIP guidelines.</p>
+          <ul class="service-features">
+            <li>Indian UIP reference calendar</li>
+            <li>Individualized birth-based due dates</li>
+            <li>Overdue & upcoming reminders</li>
+            <li>Printable Immunization Cards</li>
+            <li>Export records to CSV</li>
+          </ul>
+          <a href="{{ url_for('vaccination.index') }}" class="btn-hg-green text-center rounded-pill mt-auto w-100 fw-semibold">
+            Manage Vaccinations &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- 3. Facility Locator -->
+      <div class="col-lg-3 col-md-6">
+        <div class="service-card locator">
+          <div class="service-icon">📍</div>
+          <h4 class="fw-bold mb-2">Facility Locator</h4>
+          <p class="text-muted small">Locate Primary Health Centres (PHCs), CHCs, clinics, and pharmacies with turn-by-turn directions.</p>
+          <ul class="service-features">
+            <li>Interactive Leaflet map</li>
+            <li>Browser GPS auto-distance</li>
+            <li>Filter by PHC, CHC, hospital</li>
+            <li>Direct click-to-call facility</li>
+            <li>Works with manual district search</li>
+          </ul>
+          <a href="{{ url_for('facilities.index') }}" class="btn btn-outline-primary rounded-pill mt-auto w-100 fw-semibold">
+            Explore Facilities &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- 4. Emergency Services -->
+      <div class="col-lg-3 col-md-6">
+        <div class="service-card emergency">
+          <div class="service-icon">🚨</div>
+          <h4 class="fw-bold mb-2">Emergency Services</h4>
+          <p class="text-muted small">Verified Indian emergency hotlines and personal emergency contacts with one-tap dialing.</p>
+          <ul class="service-features">
+            <li>112 National Emergency</li>
+            <li>108 Medical Ambulance</li>
+            <li>102 JSSK Maternal Ambulance</li>
+            <li>181 Women Support Helpline</li>
+            <li>Configurable family contacts</li>
+          </ul>
+          <a href="{{ url_for('emergency.index') }}" class="btn-hg-emergency text-center rounded-pill mt-auto w-100 fw-semibold">
+            Emergency Assistance &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How HealthGuard Works Section -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-bold mb-2">SIMPLE 4-STEP WORKFLOW</span>
+      <h2 class="fw-bold" style="color: var(--dark-blue);">How HealthGuard Works</h2>
+      <p class="text-muted">Designed for rural mothers, fathers, and community health volunteers.</p>
+    </div>
+
+    <div class="row g-4 text-center">
+      <div class="col-md-3">
+        <div class="p-3">
+          <div class="rounded-circle bg-primary text-white mx-auto d-flex align-items-center justify-content-center mb-3 shadow" style="width: 64px; height: 64px; font-size: 1.5rem; font-weight: bold;">
+            1
+          </div>
+          <h5 class="fw-bold">Register & Add Profile</h5>
+          <p class="text-muted small">Create an account and register mother's pregnancy or child's date of birth in under two minutes.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="p-3">
+          <div class="rounded-circle bg-success text-white mx-auto d-flex align-items-center justify-content-center mb-3 shadow" style="width: 64px; height: 64px; font-size: 1.5rem; font-weight: bold;">
+            2
+          </div>
+          <h5 class="fw-bold">Automated Schedule</h5>
+          <p class="text-muted small">HealthGuard automatically generates exact vaccination milestones and 4 antenatal checkup dates.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="p-3">
+          <div class="rounded-circle text-white mx-auto d-flex align-items-center justify-content-center mb-3 shadow" style="width: 64px; height: 64px; font-size: 1.5rem; font-weight: bold; background: #6f42c1;">
+            3
+          </div>
+          <h5 class="fw-bold">Locate Nearest PHC</h5>
+          <p class="text-muted small">Use GPS to discover the closest government health centre, stock availability, and operating hours.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="p-3">
+          <div class="rounded-circle bg-danger text-white mx-auto d-flex align-items-center justify-content-center mb-3 shadow" style="width: 64px; height: 64px; font-size: 1.5rem; font-weight: bold;">
+            4
+          </div>
+          <h5 class="fw-bold">Print & Export Cards</h5>
+          <p class="text-muted small">Download printable personal immunization cards and keep secure digital healthcare history.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Emergency Action Banner (Verified Indian Hotlines) -->
+<section class="py-5" style="background: linear-gradient(135deg, #1e3a5f 0%, #0b1a2d 100%); color: white;">
+  <div class="container text-center">
+    <h2 class="fw-bold text-white mb-2">🚨 Medical Emergency Assistance</h2>
+    <p class="text-white-50 max-w-700 mx-auto mb-4">
+      In a medical emergency, every minute counts. Connect instantly to verified Indian emergency dispatch services with one click.
+    </p>
+
+    <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+      <a href="tel:112" class="btn btn-danger btn-lg px-4 py-3 rounded-pill fw-bold shadow">
+        📞 112: All Emergencies
+      </a>
+      <a href="tel:108" class="btn btn-warning text-dark btn-lg px-4 py-3 rounded-pill fw-bold shadow">
+        🚑 108: Medical Ambulance
+      </a>
+      <a href="tel:102" class="btn btn-success btn-lg px-4 py-3 rounded-pill fw-bold shadow">
+        🤱 102: JSSK Maternal Ambulance
+      </a>
+      <a href="tel:104" class="btn btn-outline-light btn-lg px-4 py-3 rounded-pill fw-bold">
+        📞 104: Health Helpline
+      </a>
+    </div>
+
+    <small class="text-white-50 d-block">
+      Toll-free emergency numbers operate 24/7 across all states and Union Territories in India.
+    </small>
+  </div>
+</section>
+{% endblock %}
